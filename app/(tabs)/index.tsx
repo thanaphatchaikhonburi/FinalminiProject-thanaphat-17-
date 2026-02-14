@@ -1,98 +1,95 @@
-import { Image } from 'expo-image';
-import { Platform, StyleSheet } from 'react-native';
+import { View, TextInput, StyleSheet, Text, TouchableOpacity } from "react-native";
+import { useState } from "react";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import { useRouter } from "expo-router";
 
-import { HelloWave } from '@/components/hello-wave';
-import ParallaxScrollView from '@/components/parallax-scroll-view';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { Link } from 'expo-router';
+type Logins = {
+    id: string;
+    name: string;
+    price: string;
+};
 
-export default function HomeScreen() {
-  return (
-    <ParallaxScrollView
-      headerBackgroundColor={{ light: '#A1CEDC', dark: '#1D3D47' }}
-      headerImage={
-        <Image
-          source={require('@/assets/images/partial-react-logo.png')}
-          style={styles.reactLogo}
-        />
-      }>
-      <ThemedView style={styles.titleContainer}>
-        <ThemedText type="title">Welcome!</ThemedText>
-        <HelloWave />
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 1: Try it</ThemedText>
-        <ThemedText>
-          Edit <ThemedText type="defaultSemiBold">app/(tabs)/index.tsx</ThemedText> to see changes.
-          Press{' '}
-          <ThemedText type="defaultSemiBold">
-            {Platform.select({
-              ios: 'cmd + d',
-              android: 'cmd + m',
-              web: 'F12',
-            })}
-          </ThemedText>{' '}
-          to open developer tools.
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <Link href="/modal">
-          <Link.Trigger>
-            <ThemedText type="subtitle">Step 2: Explore</ThemedText>
-          </Link.Trigger>
-          <Link.Preview />
-          <Link.Menu>
-            <Link.MenuAction title="Action" icon="cube" onPress={() => alert('Action pressed')} />
-            <Link.MenuAction
-              title="Share"
-              icon="square.and.arrow.up"
-              onPress={() => alert('Share pressed')}
-            />
-            <Link.Menu title="More" icon="ellipsis">
-              <Link.MenuAction
-                title="Delete"
-                icon="trash"
-                destructive
-                onPress={() => alert('Delete pressed')}
-              />
-            </Link.Menu>
-          </Link.Menu>
-        </Link>
+export default function home() {
+    const router = useRouter();
 
-        <ThemedText>
-          {`Tap the Explore tab to learn more about what's included in this starter app.`}
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 3: Get a fresh start</ThemedText>
-        <ThemedText>
-          {`When you're ready, run `}
-          <ThemedText type="defaultSemiBold">npm run reset-project</ThemedText> to get a fresh{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> directory. This will move the current{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> to{' '}
-          <ThemedText type="defaultSemiBold">app-example</ThemedText>.
-        </ThemedText>
-      </ThemedView>
-    </ParallaxScrollView>
-  );
+    const [homeName, sethomeName] = useState("");
+    const [homePrice, sethomePrice] = useState("");
+
+    async function addlogins() {
+    const customerData = {
+        customerId: homePrice, // เอารหัสลูกค้า
+        products: [
+            {
+                id: Date.now().toString(),
+                name: homeName, // ชื่อสินค้า
+                price: homePrice,
+            },
+        ],
+    };
+
+    // บันทึกเป็น key "customer" ให้ตรงกับหน้า order
+    await AsyncStorage.setItem("customer", JSON.stringify(customerData));
+
+    sethomeName("");
+    sethomePrice("");
+
+    // ไปหน้า order
+    router.push("/order");
 }
 
-const styles = StyleSheet.create({
-  titleContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-  },
-  stepContainer: {
-    gap: 8,
-    marginBottom: 8,
-  },
-  reactLogo: {
-    height: 178,
-    width: 290,
-    bottom: 0,
-    left: 0,
-    position: 'absolute',
-  },
-});
+    
+
+    return (
+        <View style={myStyle.bk1}>
+            <Text style={myStyle.text1}>รายการสินค้า</Text>
+            <TextInput
+                value={homeName}
+                onChangeText={sethomeName}
+                style={myStyle.input}
+            />
+
+            <Text style={myStyle.text1}>รหัสลูกค้า</Text>
+            <TextInput
+                value={homePrice}
+                onChangeText={sethomePrice}
+                style={myStyle.input}
+                secureTextEntry
+            />
+            <TouchableOpacity style={myStyle.btn} onPress={addlogins}>
+                <Text style={myStyle.btnText}>Save data</Text>
+            </TouchableOpacity>
+        </View>
+    );
+}
+const myStyle = StyleSheet.create({
+    input: {
+        width: "100%",
+        borderWidth: 1,
+        backgroundColor: "#FFFFFF",
+        borderColor: "#DCDCDC",
+        marginBottom: 15,
+    },
+    text1: {
+        width: "100%",
+        color: "black",
+        fontSize: 13,
+        fontWeight: "bold",
+        textAlign: "left",
+        borderWidth: 2,
+        height: 30,
+        backgroundColor: "#FFFFFF",
+        borderColor: "#FFFFFF"
+    },
+    bk1: {
+        backgroundColor:
+            "#FFFFFF",
+        flex: 1,
+        padding: 30,
+        justifyContent: "center"
+    },
+    btn: {
+        backgroundColor: "#000000",
+        paddingVertical: 6,
+        alignItems: "center", borderWidth: 2, borderColor: "#000000", marginTop: 20, borderRadius: 10,
+    }, btnText: { color: "white", fontSize: 15, fontWeight: "bold", }
+})
